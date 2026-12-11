@@ -7,7 +7,7 @@ export interface UserPayload {
   birth_month: string;
   birth_year: string;
   firstname: string;
-  lastname: string;
+  lastname: string; 
   company: string;
   address1: string;
   address2: string;
@@ -16,6 +16,8 @@ export interface UserPayload {
   state: string;
   city: string;
   mobile_number: string;
+  newsletter: boolean;
+  special_offers: boolean;
 }
 
 export function createRandomUser(overrides: Partial<UserPayload> = {}): UserPayload {
@@ -39,6 +41,8 @@ export function createRandomUser(overrides: Partial<UserPayload> = {}): UserPayl
     state: 'Ontario',
     city: 'Toronto',
     mobile_number: '+420123456789',
+  	newsletter: false,
+  	special_offers: false,
     ...overrides,
   };
 }
