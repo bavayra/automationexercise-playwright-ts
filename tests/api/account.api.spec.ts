@@ -3,7 +3,7 @@ import { AuthApiClient } from '../../api/AuthApiClient';
 import { createRandomUser } from '../../test-data/userFactory';
 
 test.describe('Account Lifecycle REST API', () => {
-  test('API-03: Create, verify login, and delete user account via API', async ({ request }) => {
+  test('API-03: create, verify login, and delete user account via API', async ({ request }) => {
     const authApi = new AuthApiClient(request);
     const user = createRandomUser();
 
