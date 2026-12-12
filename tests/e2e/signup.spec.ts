@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { createRandomUser } from '../test-data/userFactory';
-import { LoginSignupPage } from '../pages/LoginSignupPage';
-import { SignupPage } from '../pages/SignupPage';
+import { createRandomUser } from '../../test-data/userFactory';
+import { LoginSignupPage } from '../../pages/LoginSignupPage';
+import { SignupPage } from '../../pages/SignupPage';
 
 test.describe('User Registration', () => {
-  test('APU-03: Should register a new user successfully via UI', async ({ page }) => {
+  test('E2E-01: should register a new user successfully via UI', async ({ page }) => {
     const user = createRandomUser();
     const loginSignupPage = new LoginSignupPage(page);
     const signupPage = new SignupPage(page);
