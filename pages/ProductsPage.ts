@@ -36,4 +36,25 @@ export class ProductsPage {
 		this.continueShoppingButton = this.addCartModal.getByRole('button', { name: 'Continue Shopping' });
 		this.viewCartButton = this.addCartModal.getByText('View Cart');
 	}
+
+	async goto(): Promise<void> {
+		await this.page.goto('/products');
+	}
+	async searchProduct(query: string): Promise<void> {
+		await this.productSearchInput.fill(query);
+		await this.productSearchButton.click();
+	}
+	async getProductsName(): Promise<string[]> {
+		return await this.productName.allInnerTexts();
+	}
+	async addProductToCart(productName: string): Promise<void> {
+		const card = this.productCards.filter({ hasText: productName }).first();
+		await card.locator('.productinfo .add-to-cart').click();
+	}
+	async continueShopping(): Promise<void> {
+		await this.continueShoppingButton.click();
+	}
+	async goToCart(): Promise<void> {
+		await this.viewCartButton.click();
+	}
 }
