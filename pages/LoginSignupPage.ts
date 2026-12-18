@@ -59,4 +59,8 @@ export class LoginSignupPage {
 	async deleteAccount(): Promise<void> {
 		await this.deleteAccountButton.click();
 	}
+
+	async logout(): Promise<void> {
+		await this.logoutButton.click();
+	}
 }
