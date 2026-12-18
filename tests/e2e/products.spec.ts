@@ -42,7 +42,7 @@ test.describe('Products Search & Add To Cart', () => {
 		await productsPage.searchProduct(searchQuery);
 		await productsPage.addProductToCart(searchQuery);
 
-		await expect(productsPage.addCartModal).toBeVisible();
+		await expect(productsPage.cartModal).toBeVisible();
 		await expect(productsPage.cartAddedMessage).toHaveText('Added!');
 
 		await productsPage.goToCart();

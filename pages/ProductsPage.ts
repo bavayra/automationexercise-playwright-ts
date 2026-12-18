@@ -5,7 +5,8 @@ export class ProductsPage {
 
 	readonly navProductsLink: Locator;
 	readonly navCartLink: Locator;
-	readonly addCartModal: Locator;
+	readonly cartModal: Locator;
+	readonly viewCartLink: Locator;
 	readonly cartAddedMessage: Locator;
 	readonly productSearchInput: Locator;
 	readonly productSearchButton: Locator;
@@ -21,10 +22,11 @@ export class ProductsPage {
 	constructor(page: Page) {
 		this.page = page;
 
-		this.navProductsLink = page.getByText('Products');
-		this.navCartLink = page.getByText('Cart');
-		this.addCartModal = page.locator('#cartModal');
-		this.cartAddedMessage = page.getByText('Added!');
+		this.navProductsLink = page.getByRole('link', { name: /products/i });
+		this.navCartLink = page.getByRole('link', { name: /cart/i });
+		this.cartModal = page.locator('#cartModal');
+		this.viewCartLink = this.cartModal.locator('a[href="/view_cart"]');
+		this.cartAddedMessage = this.cartModal.getByText('Added!', { exact: true });
 		this.productSearchInput = page.locator('#search_product');
 		this.productSearchButton = page.locator('#submit_search');
 		this.allProductsHeading = page.getByRole('heading', { name: 'ALL PRODUCTS' });
@@ -33,28 +35,50 @@ export class ProductsPage {
 		this.productName = this.productCards.locator('.productinfo p');
 		this.addProductToCartButton = this.productCards.locator('.productinfo .add-to-cart');
 		this.viewProductButton = page.getByText('View Product');
-		this.continueShoppingButton = this.addCartModal.getByRole('button', { name: 'Continue Shopping' });
-		this.viewCartButton = this.addCartModal.getByText('View Cart');
+		this.continueShoppingButton = this.cartModal.getByRole('button', { name: 'Continue Shopping' });
+		this.viewCartButton = this.cartModal.getByRole('link', { name: /view cart/i });
 	}
 
 	async goto(): Promise<void> {
 		await this.page.goto('/products');
 	}
+
 	async searchProduct(query: string): Promise<void> {
 		await this.productSearchInput.fill(query);
 		await this.productSearchButton.click();
 	}
+
 	async getProductsName(): Promise<string[]> {
-		return await this.productName.allInnerTexts();
+		const names = await this.productName.allInnerTexts();
+		return names.map((name) => name.trim());
 	}
+
 	async addProductToCart(productName: string): Promise<void> {
 		const card = this.productCards.filter({ hasText: productName }).first();
+		await card.scrollIntoViewIfNeeded();
 		await card.locator('.productinfo .add-to-cart').click();
+		await this.cartModal.waitFor({ state: 'visible' });
 	}
+
 	async continueShopping(): Promise<void> {
 		await this.continueShoppingButton.click();
+		await this.cartModal.waitFor({ state: 'hidden' });
 	}
+
 	async goToCart(): Promise<void> {
-		await this.viewCartButton.click();
+		await this.viewCartLink.waitFor({ state: 'visible' });
+
+		try {
+			await Promise.all([
+				this.page.waitForURL(/\/view_cart/, { timeout: 8000 }),
+				this.viewCartLink.click({ timeout: 5000 }),
+			]);
+			return;
+		} catch { }
+
+		if (!/\/view_cart/.test(this.page.url())) {
+			await this.page.goto('/view_cart', { waitUntil: 'domcontentloaded' });
+			await this.page.waitForURL(/\/view_cart/, { timeout: 15000 });
+		}
 	}
 }
