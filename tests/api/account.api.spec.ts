@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, request } from '@playwright/test';
 import { AuthApiClient } from '../../api/AuthApiClient';
 import { createRandomUser } from '../../test-data/userFactory';
 
