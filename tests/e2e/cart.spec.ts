@@ -11,6 +11,7 @@ test.describe('Cart Page Actions', () => {
 		cartPage = new CartPage(page);
 		productsPage = new ProductsPage(page);
 	});
+	
 	test('E2E-04: should display empty cart message when no products are added', async ({ page }) => {
 		await cartPage.goto();
 		await dismissConsentBanner(page);
@@ -20,6 +21,7 @@ test.describe('Cart Page Actions', () => {
 
 		await expect(cartPage.emptyCartMessage).toBeVisible();
 	});
+
 	test('E2E-05: should display correct price, quantity and total for added product', async ({ page }) => {
 		const productName = 'Blue Top';
 		const expectedPrice = 'Rs. 500';
@@ -40,6 +42,7 @@ test.describe('Cart Page Actions', () => {
 		expect(details.quantity).toBe('1');
 		expect(details.totalPrice).toBe(expectedPrice);
 	});
+
 	test('E2E-06: should display multiple added products independently', async ({ page }) => {
 		const firstProductName = 'Blue Top';
 		const firstExpectedPrice = 'Rs. 500';
@@ -72,6 +75,7 @@ test.describe('Cart Page Actions', () => {
 		expect(secondDetails.quantity).toBe('1');
 		expect(secondDetails.totalPrice).toBe(secondExpectedPrice);
 	});
+
 	test('E2E-07: should remove specific product from cart and keep remaining item', async ({ page }) => {
 		const firstProductName = 'Blue Top';
 		const secondProductName = 'Sleeveless Dress';
@@ -100,6 +104,7 @@ test.describe('Cart Page Actions', () => {
 		expect(secondDetails.quantity).toBe('1');
 		expect(secondDetails.totalPrice).toBe(secondExpectedPrice);
 	});
+
 	test('E2E-08: should show empty cart message after removing the last product', async ({ page }) => {
 		const productInCart = 'Blue Top';
 
