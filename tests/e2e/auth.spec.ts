@@ -71,14 +71,30 @@ test.describe('User Login', () => {
 
 			expect(createRes.responseCode).toBe(201);
 			expect(createRes.message).toBe('User created!');
-			
-			try {
-			await loginSignupPage.login(user.email, user.password);
-			await expect(loginSignupPage.loggedInUser).toBeVisible();
 
-			await loginSignupPage.logout();
-			await expect(loginSignupPage.loginHeading).toBeVisible();
-			await expect(loginSignupPage.loggedInUser).toBeHidden();
+			try {
+				await loginSignupPage.login(user.email, user.password);
+				await expect(loginSignupPage.loggedInUser).toBeVisible();
+
+				await loginSignupPage.logout();
+				await expect(loginSignupPage.loginHeading).toBeVisible();
+				await expect(loginSignupPage.loggedInUser).toBeHidden();
+			} finally {
+				await authApi.deleteAccount(user.email, user.password);
+			}
+		});
+
+		test('E2E-12: register user with existing email', async ({ request }) => {
+			const authApi = new AuthApiClient(request);
+			const user = createRandomUser();
+			const createRes = await authApi.createAccount(user);
+
+			expect(createRes.responseCode).toBe(201);
+			expect(createRes.message).toBe('User created!');
+
+			try {
+				await loginSignupPage.startSignup(user.name, user.email);
+				await expect(loginSignupPage.signupErrorMessage).toBeVisible();
 			} finally {
 				await authApi.deleteAccount(user.email, user.password);
 			}
