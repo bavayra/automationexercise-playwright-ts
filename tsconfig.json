@@ -7,5 +7,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["pages", "tests", "helpers", "playwright.config.ts"]
+  "include": ["pages", "tests", "helpers", "playwright.config.ts", "test-data"]
 }
