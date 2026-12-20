@@ -23,8 +23,8 @@ export class ContactUsPage {
 		this.contactUsMessage = page.locator('[data-qa="message"]');
 		this.contactUsAddFile = page.locator('input[type="file"]');
 		this.contactUsSubmitButton = page.locator('[data-qa="submit-button"]');
-		this.contactUsSuccessMessage = page.getByText('Success! Your details have been submitted successfully.');
-		this.contactUsHomeButton = page.getByRole('link', { name: 'Home' });
+		this.contactUsSuccessMessage = page.locator('.status.alert-success');
+		this.contactUsHomeButton = page.locator('a.btn.btn-success');
 	}
 
 	async goto(): Promise<void> {
