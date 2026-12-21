@@ -11,6 +11,7 @@ export class CartPage {
   readonly totalPrice: Locator;
   readonly deleteProductButton: Locator;
   readonly emptyCartMessage: Locator;
+  readonly proceedButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -23,6 +24,7 @@ export class CartPage {
     this.totalPrice = this.productsInCart.locator('.cart_total_price');
     this.deleteProductButton = this.productsInCart.locator('a.cart_quantity_delete');
     this.emptyCartMessage = page.locator('#empty_cart');
+	this.proceedButton = page.locator('a.btn-default.check_out');
   }
 
   async goto(): Promise<void> {
@@ -63,5 +65,9 @@ export class CartPage {
 
     await row.locator('a.cart_quantity_delete').click();
     await row.waitFor({ state: 'detached' });
+  }
+
+  async proceedToCheckout() {
+	await this.proceedButton.click();
   }
 }
