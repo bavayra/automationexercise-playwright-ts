@@ -66,19 +66,10 @@ export class ProductsPage {
 	}
 
 	async goToCart(): Promise<void> {
-		await this.viewCartLink.waitFor({ state: 'visible' });
-
-		try {
-			await Promise.all([
-				this.page.waitForURL(/\/view_cart/, { timeout: 8000 }),
-				this.viewCartLink.click({ timeout: 5000 }),
-			]);
-			return;
-		} catch { }
-
-		if (!/\/view_cart/.test(this.page.url())) {
-			await this.page.goto('/view_cart', { waitUntil: 'domcontentloaded' });
-			await this.page.waitForURL(/\/view_cart/, { timeout: 15000 });
-		}
+		await this.navCartLink.waitFor({ state: 'visible' });
+		await Promise.all([
+			this.page.waitForURL(/\/view_cart/, { timeout: 15000 }),
+			this.navCartLink.click(),
+		]);
 	}
 }
