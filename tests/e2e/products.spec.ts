@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { ProductsPage } from '../../pages/ProductsPage';
 import { dismissConsentBanner } from '../helpers/consent';
 
@@ -47,5 +47,20 @@ test.describe('Products Search & Add To Cart', () => {
 
 		await productsPage.goToCart();
 		await expect(page).toHaveURL(/view_cart/);
+	});
+
+	test('TC-18: view category products', async ({ page }) => {
+		const subCategory = 'Dress';
+
+		await expect(productsPage.womenCategory).toBeVisible();
+		await productsPage.goToWomenCategory();
+		await productsPage.selectWomenSubCategory(subCategory);
+		await expect(page).toHaveURL(/\/category_products\/\d+$/);
+
+		await productsPage.expectedSubCategoryHeading('Women', subCategory);
+
+		await expect(productsPage.productCards.first()).toBeVisible();
+		const productNames: string[] = await productsPage.getProductsName();
+		expect(productNames.length).toBeGreaterThan(0);
 	});
 });

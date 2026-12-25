@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 
 export class ProductsPage {
 	readonly page: Page;
@@ -18,6 +18,10 @@ export class ProductsPage {
 	readonly viewProductButton: Locator;
 	readonly continueShoppingButton: Locator;
 	readonly viewCartButton: Locator;
+	readonly productsLeftSidebar: Locator;
+	readonly womenCategory: Locator;
+	readonly womenSubCategories: Locator;
+	readonly subCategoryHeading: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
@@ -37,6 +41,10 @@ export class ProductsPage {
 		this.viewProductButton = page.getByText('View Product');
 		this.continueShoppingButton = this.cartModal.getByRole('button', { name: 'Continue Shopping' });
 		this.viewCartButton = this.cartModal.getByRole('link', { name: /view cart/i });
+		this.productsLeftSidebar = page.locator('.left-sidebar');
+		this.womenCategory = page.locator('#accordian a[href="#Women"]');
+		this.womenSubCategories = page.locator('#Women');
+		this.subCategoryHeading = page.locator('.features_items > h2.title');
 	}
 
 	async goto(): Promise<void> {
@@ -71,5 +79,25 @@ export class ProductsPage {
 			this.page.waitForURL(/\/view_cart/, { timeout: 15000 }),
 			this.navCartLink.click(),
 		]);
+	}
+
+	async goToWomenCategory() {
+		await this.womenCategory.click();
+	}
+
+	womenSubCategory(name: string): Locator {
+		return this.womenSubCategories.getByRole('link', { name: new RegExp(name, 'i') });
+	};
+
+	async selectWomenSubCategory(name: string): Promise<void> {
+		const link = this.womenSubCategories.getByRole('link', { name: new RegExp(name, 'i') });
+		await link.waitFor({ state: 'visible' });
+		await link.click();
+	}
+
+	async expectedSubCategoryHeading(category: string, name: string): Promise<void> {
+		await expect(this.subCategoryHeading).toHaveText(
+			new RegExp(`${category}\\s*-\\s*${name}\\s+Products`, 'i')
+		);
 	}
 }

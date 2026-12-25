@@ -54,7 +54,7 @@ async function placeOrderForUser(
 }
 
 test.describe('Checkout & Invoice', () => {
-	test('TC-16: place order: login before checkout', async ({ page, request }) => {
+	test('E2E-14: place order: login before checkout', async ({ page, request }) => {
 		const authApi = new AuthApiClient(request);
 		const user = createRandomUser();
 		const productName = 'Blue Top';
@@ -78,7 +78,7 @@ test.describe('Checkout & Invoice', () => {
 		}
 	});
 
-	test('TC-24: download Invoice after purchase order', async ({ page, request }, testInfo) => {
+	test('E2E-15: download Invoice after purchase order', async ({ page, request }, testInfo) => {
 		const authApi = new AuthApiClient(request);
 		const user = createRandomUser();
 		const productName = 'Blue Top';
