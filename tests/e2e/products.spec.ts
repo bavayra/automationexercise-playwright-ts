@@ -68,7 +68,7 @@ test.describe('Products Search & Add To Cart', () => {
 		expect(productNames.length).toBeGreaterThan(0);
 	});
 
-	test('E2E-17: search products and verify cart after login', async ({ page, request }) => {
+	test('E2E-17a: should preserve guest cart items after user login', async ({ page, request }) => {
 		const searchQuery = 'Dress';
 		const loginSignupPage = new LoginSignupPage(page);
 		const cartPage = new CartPage(page);
@@ -132,8 +132,33 @@ test.describe('Products Search & Add To Cart', () => {
 			expect(details.price).toBeTruthy();
 			expect(Number(details.quantity)).toBeGreaterThan(0);
 			expect(details.totalPrice).toBeTruthy();
+		} finally {
+			await authApi.deleteAccount(user.email, user.password);
+		}
+	});
+
+	test('E2E-17b: should update cart when searching and adding products after login', async ({ page, request }) => {
+		const searchQuery = 'Dress';
+		const loginSignupPage = new LoginSignupPage(page);
+		const cartPage = new CartPage(page);
+
+		const authApi = new AuthApiClient(request);
+		const user: UserPayload = createRandomUser();
+
+		try {
+			const createRes: ApiStatusResponse = await authApi.createAccount(user);
+			expect(createRes.responseCode).toBe(201);
+			expect(createRes.message).toBe('User created!');
+
+			await loginSignupPage.goto();
+			await dismissConsentBanner(page);
+			await expect(loginSignupPage.loginHeading).toBeVisible();
+
+			await loginSignupPage.login(user.email, user.password);
+			await expect(loginSignupPage.loggedInUser).toBeVisible();
 
 			await productsPage.goto();
+			await dismissConsentBanner(page);
 			await expect(productsPage.allProductsHeading).toBeVisible();
 
 			await productsPage.searchProduct(searchQuery);
@@ -163,6 +188,11 @@ test.describe('Products Search & Add To Cart', () => {
 					name.toLowerCase().includes(searchQuery.toLowerCase())
 				)
 			).toBe(true);
+
+			const details = await cartPage.getProductDetails(searchQuery);
+			expect(details.price).toBeTruthy();
+			expect(Number(details.quantity)).toBeGreaterThan(0);
+			expect(details.totalPrice).toBeTruthy();
 		} finally {
 			await authApi.deleteAccount(user.email, user.password);
 		}
