@@ -42,8 +42,6 @@ test.describe('User Login', () => {
 	test('E2E-09: login User with correct email and password', async ({ registeredUser }) => {
 		await loginSignupPage.login(registeredUser.email, registeredUser.password);
 		await expect(loginSignupPage.loggedInUser).toBeVisible();
-
-		await loginSignupPage.deleteAccount();
 		await expect(loginSignupPage.accountDeletedHeading).toBeVisible();
 	});
 

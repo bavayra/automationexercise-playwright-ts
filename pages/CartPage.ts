@@ -62,7 +62,6 @@ export class CartPage {
 
 	async removeProduct(productName: string): Promise<void> {
 		const row = this.getProductRow(productName);
-
 		await row.locator('a.cart_quantity_delete').click();
 		await row.waitFor({ state: 'detached' });
 	}
