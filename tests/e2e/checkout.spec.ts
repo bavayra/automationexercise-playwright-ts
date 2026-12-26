@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { test, expect } from '../fixtures/index';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { LoginSignupPage } from '../../pages/LoginSignupPage';
@@ -7,9 +8,8 @@ import { CartPage } from '../../pages/CartPage';
 import { CheckoutPage } from '../../pages/CheckoutPage';
 import { PaymentPage } from '../../pages/PaymentPage';
 import { blockAds, dismissConsentBanner } from '../helpers/consent';
-import { createRandomUser, type UserPayload } from '../../test-data/userFactory';
+import { type UserPayload } from '../../test-data/userFactory';
 import { createTestPaymentData, type PaymentPayload } from '../../test-data/payment';
-import { AuthApiClient } from '../../api/AuthApiClient';
 
 interface CheckoutPages {
 	loginSignupPage: LoginSignupPage;
@@ -59,9 +59,7 @@ test.describe('Checkout & Invoice', () => {
 		await blockAds(page);
 	});
 
-	test('E2E-14: place order: login before checkout', async ({ page, request }) => {
-		const authApi = new AuthApiClient(request);
-		const user = createRandomUser();
+	test('E2E-14: place order: login before checkout', async ({ page, registeredUser }) => {
 		const productName = 'Blue Top';
 
 		const pages: CheckoutPages = {
@@ -71,21 +69,11 @@ test.describe('Checkout & Invoice', () => {
 			checkoutPage: new CheckoutPage(page),
 			paymentPage: new PaymentPage(page),
 		};
-
-		const createRes = await authApi.createAccount(user);
-		expect(createRes.responseCode).toBe(201);
-
-		try {
-			await placeOrderForUser(page, pages, user, createTestPaymentData(), productName, 'Good');
-			await expect(pages.paymentPage.orderPlacedHeading).toBeVisible();
-		} finally {
-			await authApi.deleteAccount(user.email, user.password);
-		}
+		await placeOrderForUser(page, pages, registeredUser, createTestPaymentData(), productName, 'Good');
+		await expect(pages.paymentPage.orderPlacedHeading).toBeVisible();
 	});
 
-	test('E2E-15: download Invoice after purchase order', async ({ page, request }, testInfo) => {
-		const authApi = new AuthApiClient(request);
-		const user = createRandomUser();
+	test('E2E-15: download Invoice after purchase order', async ({ page, registeredUser }, testInfo) => {
 		const productName = 'Blue Top';
 
 		const pages: CheckoutPages = {
@@ -96,26 +84,19 @@ test.describe('Checkout & Invoice', () => {
 			paymentPage: new PaymentPage(page),
 		};
 
-		const createRes = await authApi.createAccount(user);
-		expect(createRes.responseCode).toBe(201);
+		await placeOrderForUser(page, pages, registeredUser, createTestPaymentData(), productName);
 
-		try {
-			await placeOrderForUser(page, pages, user, createTestPaymentData(), productName);
+		const download = await pages.paymentPage.downloadInvoice();
+		const failure = await download.failure();
+		expect(failure).toBeNull();
 
-			const download = await pages.paymentPage.downloadInvoice();
-			const failure = await download.failure();
-			expect(failure).toBeNull();
+		const fileName = download.suggestedFilename();
+		expect(fileName).toMatch(/invoice/i);
 
-			const fileName = download.suggestedFilename();
-			expect(fileName).toMatch(/invoice/i);
+		const targetPath = testInfo.outputPath(path.basename(fileName));
+		await download.saveAs(targetPath);
 
-			const targetPath = testInfo.outputPath(path.basename(fileName));
-			await download.saveAs(targetPath);
-
-			const content = await fs.readFile(targetPath);
-			expect(content.byteLength).toBeGreaterThan(0);
-		} finally {
-			await authApi.deleteAccount(user.email, user.password);
-		}
+		const content = await fs.readFile(targetPath);
+		expect(content.byteLength).toBeGreaterThan(0);
 	});
 });

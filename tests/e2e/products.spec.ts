@@ -1,10 +1,8 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '../fixtures/index';
 import { ProductsPage } from '../../pages/ProductsPage';
 import { dismissConsentBanner } from '../helpers/consent';
 import { LoginSignupPage } from '../../pages/LoginSignupPage';
 import { CartPage } from '../../pages/CartPage';
-import { AuthApiClient, type ApiStatusResponse } from '../../api/AuthApiClient';
-import { createRandomUser, type UserPayload } from '../../test-data/userFactory';
 
 test.describe('Products Search & Add To Cart', () => {
 	let productsPage: ProductsPage;
@@ -68,18 +66,10 @@ test.describe('Products Search & Add To Cart', () => {
 		expect(productNames.length).toBeGreaterThan(0);
 	});
 
-	test('E2E-17a: should preserve guest cart items after user login', async ({ page, request }) => {
+	test('E2E-17a: should preserve guest cart items after user login', async ({ page, registeredUser }) => {
 		const searchQuery = 'Dress';
 		const loginSignupPage = new LoginSignupPage(page);
 		const cartPage = new CartPage(page);
-
-		const authApi = new AuthApiClient(request);
-		const user: UserPayload = createRandomUser();
-
-		try {
-			const createRes: ApiStatusResponse = await authApi.createAccount(user);
-			expect(createRes.responseCode).toBe(201);
-			expect(createRes.message).toBe('User created!');
 
 			await expect(productsPage.allProductsHeading).toBeVisible();
 			await productsPage.searchProduct(searchQuery);
@@ -114,7 +104,7 @@ test.describe('Products Search & Add To Cart', () => {
 			await dismissConsentBanner(page);
 			await expect(loginSignupPage.loginHeading).toBeVisible();
 
-			await loginSignupPage.login(user.email, user.password);
+			await loginSignupPage.login(registeredUser.email, registeredUser.password);
 			await expect(loginSignupPage.loggedInUser).toBeVisible();
 
 			await productsPage.goToCart();
@@ -132,29 +122,18 @@ test.describe('Products Search & Add To Cart', () => {
 			expect(details.price).toBeTruthy();
 			expect(Number(details.quantity)).toBeGreaterThan(0);
 			expect(details.totalPrice).toBeTruthy();
-		} finally {
-			await authApi.deleteAccount(user.email, user.password);
-		}
 	});
 
-	test('E2E-17b: should update cart when searching and adding products after login', async ({ page, request }) => {
+	test('E2E-17b: should update cart when searching and adding products after login', async ({ page, registeredUser }) => {
 		const searchQuery = 'Dress';
 		const loginSignupPage = new LoginSignupPage(page);
 		const cartPage = new CartPage(page);
-
-		const authApi = new AuthApiClient(request);
-		const user: UserPayload = createRandomUser();
-
-		try {
-			const createRes: ApiStatusResponse = await authApi.createAccount(user);
-			expect(createRes.responseCode).toBe(201);
-			expect(createRes.message).toBe('User created!');
 
 			await loginSignupPage.goto();
 			await dismissConsentBanner(page);
 			await expect(loginSignupPage.loginHeading).toBeVisible();
 
-			await loginSignupPage.login(user.email, user.password);
+			await loginSignupPage.login(registeredUser.email, registeredUser.password);
 			await expect(loginSignupPage.loggedInUser).toBeVisible();
 
 			await productsPage.goto();
@@ -193,8 +172,5 @@ test.describe('Products Search & Add To Cart', () => {
 			expect(details.price).toBeTruthy();
 			expect(Number(details.quantity)).toBeGreaterThan(0);
 			expect(details.totalPrice).toBeTruthy();
-		} finally {
-			await authApi.deleteAccount(user.email, user.password);
-		}
 	});
 });
