@@ -68,22 +68,15 @@ test.describe('Products Search & Add To Cart', () => {
 		expect(productNames.length).toBeGreaterThan(0);
 	});
 
-	test.describe('Search Products and Verify Cart After Login', () => {
-		let productsPage: ProductsPage;
+	test('E2E-17: search products and verify cart after login', async ({ page, request }) => {
+		const searchQuery = 'Dress';
+		const loginSignupPage = new LoginSignupPage(page);
+		const cartPage = new CartPage(page);
 
-		test.beforeEach(async ({ page }) => {
-			productsPage = new ProductsPage(page);
-			await productsPage.goto();
-			await dismissConsentBanner(page);
-		});
+		const authApi = new AuthApiClient(request);
+		const user: UserPayload = createRandomUser();
 
-		test('E2E-17: search products and verify cart after login', async ({ page, request }) => {
-			const searchQuery = 'Dress';
-			const loginSignupPage = new LoginSignupPage(page);
-			const cartPage = new CartPage(page);
-
-			const authApi = new AuthApiClient(request);
-			const user: UserPayload = createRandomUser();
+		try {
 			const createRes: ApiStatusResponse = await authApi.createAccount(user);
 			expect(createRes.responseCode).toBe(201);
 			expect(createRes.message).toBe('User created!');
@@ -170,6 +163,8 @@ test.describe('Products Search & Add To Cart', () => {
 					name.toLowerCase().includes(searchQuery.toLowerCase())
 				)
 			).toBe(true);
-		});
+		} finally {
+			await authApi.deleteAccount(user.email, user.password);
+		}
 	});
 });
