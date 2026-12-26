@@ -27,7 +27,7 @@ export class ProductsPage {
 		this.page = page;
 
 		this.navProductsLink = page.getByRole('link', { name: /products/i });
-		this.navCartLink = page.getByRole('link', { name: /cart/i });
+		this.navCartLink = page.locator('header').getByRole('link', { name: /cart/i });
 		this.cartModal = page.locator('#cartModal');
 		this.viewCartLink = this.cartModal.locator('a[href="/view_cart"]');
 		this.cartAddedMessage = this.cartModal.getByText('Added!', { exact: true });
@@ -74,10 +74,14 @@ export class ProductsPage {
 	}
 
 	async goToCart(): Promise<void> {
-		await this.navCartLink.waitFor({ state: 'visible' });
+		const isModalVisible = await this.cartModal.isVisible();
+		const targetLink = isModalVisible
+			? this.cartModal.getByRole('link', { name: 'View Cart' })
+			: this.navCartLink;
+
 		await Promise.all([
 			this.page.waitForURL(/\/view_cart/, { timeout: 15000 }),
-			this.navCartLink.click(),
+			targetLink.click(),
 		]);
 	}
 

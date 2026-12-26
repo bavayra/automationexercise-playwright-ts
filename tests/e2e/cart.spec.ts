@@ -34,7 +34,7 @@ test.describe('Cart Page Actions', () => {
 		const itemsCount = await cartPage.getItemsCount();
 		expect(itemsCount).toBe(1);
 
-		const productNames = await cartPage.getProductsName();
+		const productNames = await cartPage.getProductNames();
 		expect(productNames).toContain(productName);
 
 		const details = await cartPage.getProductDetails(productName);
@@ -61,7 +61,7 @@ test.describe('Cart Page Actions', () => {
 		const itemsCount = await cartPage.getItemsCount();
 		expect(itemsCount).toBe(2);
 
-		const productNames = await cartPage.getProductsName();
+		const productNames = await cartPage.getProductNames();
 		expect(productNames).toContain(firstProductName);
 		expect(productNames).toContain(secondProductName);
 
@@ -95,7 +95,7 @@ test.describe('Cart Page Actions', () => {
 		await expect(cartPage.getProductRow(firstProductName)).toHaveCount(0);
 		expect(await cartPage.getItemsCount()).toBe(1);
 
-		const productNames = await cartPage.getProductsName();
+		const productNames = await cartPage.getProductNames();
 		expect(productNames).not.toContain(firstProductName);
 		expect(productNames).toContain(secondProductName);
 
@@ -116,7 +116,7 @@ test.describe('Cart Page Actions', () => {
 		await expect(page).toHaveURL(/\/view_cart/);
 		expect(await cartPage.getItemsCount()).toBe(1);
 
-		const productNames = await cartPage.getProductsName();
+		const productNames = await cartPage.getProductNames();
 		expect(productNames).toContain(productInCart);
 
 		await cartPage.removeProduct(productInCart);
