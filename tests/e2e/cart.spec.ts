@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { CartPage } from '../../pages/CartPage';
 import { ProductsPage } from '../../pages/ProductsPage';
-import { dismissConsentBanner } from '../helpers/consent';
+import { blockAds, dismissConsentBanner } from '../helpers/consent';
 
 test.describe('Cart Page Actions', () => {
 	let cartPage: CartPage;
@@ -10,8 +10,9 @@ test.describe('Cart Page Actions', () => {
 	test.beforeEach(async ({ page }) => {
 		cartPage = new CartPage(page);
 		productsPage = new ProductsPage(page);
+		await blockAds(page);
 	});
-	
+
 	test('E2E-04: should display empty cart message when no products are added', async ({ page }) => {
 		await cartPage.goto();
 		await dismissConsentBanner(page);
@@ -107,7 +108,7 @@ test.describe('Cart Page Actions', () => {
 
 	test('E2E-08: should show empty cart message after removing the last product', async ({ page }) => {
 		const productInCart = 'Blue Top';
-
+		
 		await productsPage.goto();
 		await dismissConsentBanner(page);
 		await productsPage.addProductToCart(productInCart);
