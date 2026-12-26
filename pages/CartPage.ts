@@ -4,7 +4,6 @@ export class CartPage {
 	readonly page: Page;
 
 	readonly cartDisplay: Locator;
-	readonly cartRows: Locator;
 	readonly productsInCart: Locator;
 	readonly productName: Locator;
 	readonly productPrice: Locator;
@@ -18,7 +17,6 @@ export class CartPage {
 		this.page = page;
 
 		this.cartDisplay = page.locator('#cart_info_table');
-		this.cartRows = page.locator('#cart_info_table tbody tr');
 		this.productsInCart = page.locator('#cart_info_table tbody tr');
 		this.productName = this.productsInCart.locator('.cart_description h4 a');
 		this.productPrice = this.productsInCart.locator('.cart_price');

@@ -90,7 +90,7 @@ test.describe('Products Search & Add To Cart', () => {
 			await productsPage.goToCart();
 			await expect(page).toHaveURL(/\/view_cart/);
 			await expect(loginSignupPage.loggedInUser).toBeHidden();
-			await expect(cartPage.cartRows.first()).toBeVisible();
+			await expect(cartPage.productsInCart.first()).toBeVisible();
 
 			const cartProductNames = await cartPage.getProductNames();
 			expect(cartProductNames.length).toBeGreaterThan(0);
@@ -109,7 +109,7 @@ test.describe('Products Search & Add To Cart', () => {
 
 			await productsPage.goToCart();
 			await expect(page).toHaveURL(/\/view_cart/);
-			await expect(cartPage.cartRows.first()).toBeVisible();
+			await expect(cartPage.productsInCart.first()).toBeVisible();
 
 			const postLoginCartNames = await cartPage.getProductNames();
 			expect(
@@ -158,7 +158,7 @@ test.describe('Products Search & Add To Cart', () => {
 
 			await productsPage.goToCart();
 			await expect(page).toHaveURL(/\/view_cart/);
-			await expect(cartPage.cartRows.first()).toBeVisible();
+			await expect(cartPage.productsInCart.first()).toBeVisible();
 
 			const finalCartProductNames = await cartPage.getProductNames();
 			expect(finalCartProductNames.length).toBeGreaterThan(0);
