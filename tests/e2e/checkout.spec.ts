@@ -6,7 +6,7 @@ import { ProductsPage } from '../../pages/ProductsPage';
 import { CartPage } from '../../pages/CartPage';
 import { CheckoutPage } from '../../pages/CheckoutPage';
 import { PaymentPage } from '../../pages/PaymentPage';
-import { dismissConsentBanner } from '../helpers/consent';
+import { blockAds, dismissConsentBanner } from '../helpers/consent';
 import { createRandomUser, type UserPayload } from '../../test-data/userFactory';
 import { createTestPaymentData, type PaymentPayload } from '../../test-data/payment';
 import { AuthApiClient } from '../../api/AuthApiClient';
@@ -48,12 +48,17 @@ async function placeOrderForUser(
 	}
 	await checkoutPage.placeOrder();
 
+	await blockAds(page);
 	await paymentPage.payOrder(payment);
 	await expect(paymentPage.orderPlacedHeading).toBeVisible();
 	await expect(paymentPage.confirmationMessage).toBeVisible();
 }
 
 test.describe('Checkout & Invoice', () => {
+	test.beforeEach(async ({ page }) => {
+		await blockAds(page);
+	});
+
 	test('E2E-14: place order: login before checkout', async ({ page, request }) => {
 		const authApi = new AuthApiClient(request);
 		const user = createRandomUser();

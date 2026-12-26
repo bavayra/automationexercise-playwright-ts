@@ -17,6 +17,13 @@ const AD_HIDE_CSS = `
 	[id^="google_ads_iframe"] {
 		display: none !important;
 		pointer-events: none !important;
+		div[id*="google_ads_iframe"],
+	div[id^="div-gpt-ad"],
+	[class*="adsbygoogle-noablate"],
+	iframe[src*="googlesyndication"],
+	iframe[src*="doubleclick"] {
+ 	display: none !important;
+  	pointer-events: none !important;
 	}
 `;
 
